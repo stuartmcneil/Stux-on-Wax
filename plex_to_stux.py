@@ -196,6 +196,8 @@ def main():
                     "genres": [g.get("tag") for g in d.findall("Genre")][:3],
                     "added": time.strftime("%Y-%m-%d", time.localtime(int(d.get("addedAt") or 0))),
                     "studio": d.get("studio") or "",
+                    "plays": int(d.get("viewCount") or 0),
+                    "addedTs": int(d.get("addedAt") or 0),
                     "rating": float(d.get("userRating") or d.get("rating") or 0) or None,
                     "thumb": d.get("thumb"),
                     "lib": sec.get("title"),
@@ -255,8 +257,32 @@ def main():
                 x["folder"] = f; fixed += 1
     if fixed:
         print(f"{fixed} untitled Plex entries given an album name from their folder")
-        del x["thumb"]
-    data = {"machine": machine, "fetched": time.strftime("%d %b %Y"), "buckets": n, "albums": albums}
+        x["_thumb"] = x.pop("thumb", None)
+    # featured strip: 10 most recently added + 5 most played, with 300px covers in covers/featured/
+    recent = sorted(albums, key=lambda x: -x["addedTs"])[:10]
+    played = sorted([x for x in albums if x["plays"] > 0], key=lambda x: (-x["plays"], -x["addedTs"]))[:5]
+    feat_dir = ART_DIR.parent / "featured"; feat_dir.mkdir(parents=True, exist_ok=True)
+    thumbs = {x["key"]: x.get("_thumb") for x in albums}
+    for x in recent + played:
+        dest = feat_dir / f"{x['key']}.jpg"
+        if dest.exists() or not thumbs.get(x["key"]):
+            continue
+        try:
+            r = fetch(f"{base}/photo/:/transcode", {"width": 300, "height": 300, "minSize": 1, "upscale": 1,
+                                                    "url": thumbs[x["key"]], "X-Plex-Token": token})
+            if r.ok and r.headers.get("content-type", "").startswith("image"):
+                dest.write_bytes(r.content)
+        except Exception as e:
+            print(f"  x featured cover {x['artist']} – {x['title']}: {e}")
+    keep = {x["key"] for x in recent + played}
+    for old in feat_dir.glob("*.jpg"):
+        if old.stem not in keep:
+            old.unlink()
+    for x in albums:
+        x.pop("addedTs", None); x.pop("_thumb", None)
+    data = {"machine": machine, "fetched": time.strftime("%d %b %Y"), "buckets": n, "albums": albums,
+            "featured": {"recent": [x["key"] for x in recent], "played": [x["key"] for x in played]}}
+    print(f"Featured: {len(recent)} recently added, {len(played)} most played (covers in covers/featured/)")
     OUT_JS.write_text("window.PLEX = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
                       encoding="utf-8")
     print(f"Wrote {OUT_JS.name} — open index.html to see the combined catalogue")
