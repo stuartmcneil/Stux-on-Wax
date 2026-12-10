@@ -260,8 +260,33 @@ def main():
     for x in albums:
         x["_thumb"] = x.pop("thumb", None)
     # featured strip: 10 most recently added + 5 most played, with 300px covers in covers/featured/
-    recent = sorted(albums, key=lambda x: -x["addedTs"])[:10]
-    played = sorted([x for x in albums if x["plays"] > 0], key=lambda x: (-x["plays"], -x["addedTs"]))[:10]
+    def _dk(x):
+        """one key per real album: artist + title (or folder), ignoring disc/remaster noise and Plex copies"""
+        import re as _re
+        t = (x.get("title") or x.get("folder") or "").lower()
+        t = _re.sub(r"[\(\[][^\)\]]*$", " ", t); t = _re.sub(r"\(.*?\)|\[.*?\]", " ", t)
+        t = _re.sub(r"\b(disc|disk|cd|part|pt|vol|volume)\s*\d+\b|\b\d+\s*lp\b|\bremaster(ed)?\b|\bexplicit\b", " ", t)
+        t = _re.sub(r"[^a-z0-9]+", " ", t).strip()
+        a = _re.sub(r"[^a-z0-9]+", " ", x["artist"].lower()).strip()
+        return (a, t) if t else None
+
+    def _pick(cands, n, key):
+        seen, out = set(), []
+        for x in sorted(cands, key=key):
+            k = _dk(x)
+            if not k or k in seen:
+                continue
+            # a box set split by disc-artist (four "Crossroads" added the same day) counts once
+            k2 = (k[1], x["addedTs"] // 86400)
+            if k2 in seen:
+                continue
+            seen.add(k); seen.add(k2); out.append(x)
+            if len(out) >= n:
+                break
+        return out
+
+    recent = _pick(albums, 10, lambda x: -x["addedTs"])
+    played = _pick([x for x in albums if x["plays"] > 0], 10, lambda x: (-x["plays"], -x["addedTs"]))
     feat_dir = ART_DIR.parent / "featured"; feat_dir.mkdir(parents=True, exist_ok=True)
     thumbs = {x["key"]: x.get("_thumb") for x in albums}
     for x in recent + played:
