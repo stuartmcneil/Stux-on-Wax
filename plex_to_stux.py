@@ -285,8 +285,8 @@ def main():
                 break
         return out
 
-    recent = _pick(albums, 10, lambda x: -x["addedTs"])
-    played = _pick([x for x in albums if x["plays"] > 0], 10, lambda x: (-x["plays"], -x["addedTs"]))
+    recent = _pick(albums, 40, lambda x: -x["addedTs"])
+    played = _pick([x for x in albums if x["plays"] > 0], 40, lambda x: (-x["plays"], -x["addedTs"]))
     feat_dir = ART_DIR.parent / "featured"; feat_dir.mkdir(parents=True, exist_ok=True)
     thumbs = {x["key"]: x.get("_thumb") for x in albums}
     for x in recent + played:

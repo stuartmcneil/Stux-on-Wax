@@ -2,7 +2,7 @@
 """
 Stux on Wax — Records to Buy
 ============================
-Builds a priority list of 50 albums you listen to on Plex but don't own on vinyl, so the
+Builds a priority list of 150 albums you listen to on Plex but don't own on vinyl, so the
 collection's gaps are ranked by what you actually play.
 
 Priority = the album's own Plex play count (×5) plus the square root of the artist's total plays,
@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 from plex_to_stux import cfg, connect, fetch, SESSION   # noqa: E402  (reuses the Plex connection code)
 from match_vinyl_plex import nk, title_score               # noqa: E402  (same fuzzy rules as the matcher)
 
-N = 50
+N = 150
 SKIP_ARTISTS = {"various artists", "various", "soundtrack", "original soundtrack", "ost", "unknown artist", ""}
 
 
@@ -104,7 +104,7 @@ def main():
         art = a["artist"].lower().strip()
         dk = dedupe_key(a["title"])
         same = lambda x, y: x == y or (len(x) >= 6 and len(y) >= 6 and (x in y or y in x)) or title_score(x, y) >= 0.8
-        if per_artist[art] >= 3 or any(same(dk, k) for k in seen_titles[art]):
+        if per_artist[art] >= 5 or any(same(dk, k) for k in seen_titles[art]):
             continue
         seen_titles[art].append(dk)
         per_artist[art] += 1
