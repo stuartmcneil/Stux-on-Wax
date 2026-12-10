@@ -38,3 +38,10 @@ Audio files (`*.wav`, `*.mp3`, `digitized_vinyl/`) are ignored by git and stay o
 2. **Progress:** mark records on the page, click **Back up progress**, save the download as `progress.json` in this folder, commit and push.
 
 Status is also kept in the browser's local storage as a fallback, so a page opened from disk still remembers what you clicked.
+
+## Keeping the live site current (automatic)
+
+`Refresh Plex.bat` re-reads Plex, re-matches vinyl to Plex, rebuilds the Records to Buy list and looks up
+artwork links (`album_art.py`, cached in `art_cache.json`). `Publish.bat` commits and pushes the folder to
+GitHub — first run links the folder to the repo (needs Git for Windows). `refresh_plex_quiet.bat` does both
+silently and is what the weekly scheduled task runs, so the live site updates itself.

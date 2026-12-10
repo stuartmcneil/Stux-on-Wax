@@ -144,6 +144,11 @@ def main():
     for p in picked:
         p["art"] = (out_dir / f"{p['key']}.jpg").exists()
 
+    try:
+        from album_art import fill as _fill_art
+        _fill_art(picked)
+    except Exception as e:
+        print(f"  artwork links skipped: {e}")
     (HERE / "plex_wishlist.js").write_text("window.PLEX_WISHLIST = " + json.dumps(picked, ensure_ascii=False, separators=(",", ":")) + ";\n",
                                            encoding="utf-8")
     print(f"Records to buy: {len(picked)} albums listed, {sum(p['art'] for p in picked)} with covers")

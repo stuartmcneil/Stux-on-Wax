@@ -288,6 +288,11 @@ def main():
         x.pop("addedTs", None); x.pop("_thumb", None)
     data = {"machine": machine, "fetched": time.strftime("%d %b %Y"), "buckets": n, "albums": albums,
             "featured": {"recent": [x["key"] for x in recent], "played": [x["key"] for x in played]}}
+    try:
+        from album_art import fill as _fill_art
+        _fill_art(recent + played)          # adds artUrl to those album dicts (they're the same objects as in `albums`)
+    except Exception as e:
+        print(f"  artwork links skipped: {e}")
     print(f"Featured: {len(recent)} recently added, {len(played)} most played (covers in covers/featured/)")
     OUT_JS.write_text("window.PLEX = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
                       encoding="utf-8")

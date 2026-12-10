@@ -368,7 +368,7 @@ function src(r){ return r.plex ? "plex" : (r.plexKey || st(r.id).s==="done") ? "
   const F=PLEX.featured; if(!F||!(F.recent||[]).length) return;
   const byKey=new Map(PLEX.albums.map(a=>[a.key,a]));
   const card=(k,i,badge)=>{ const a=byKey.get(k); if(!a) return "";
-    const img=`<img loading="lazy" src="covers/featured/${k}.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'♫'}))">`;
+    const img=`<img loading="lazy" src="${a.artUrl?esc(a.artUrl):`covers/featured/${k}.jpg`}" alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;delete this.dataset.f}else this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'♫'}))" data-f="${a.artUrl?`covers/featured/${k}.jpg`:""}">`;
     return `<a class="fc" href="${plexUrl(k)}" target="_blank" rel="noopener" title="${esc(a.artist)} — ${esc(a.title)}${badge?` · ${badge}`:""}\nOpen in Plex">
       <div class="cv">${img}${badge?`<span class="n">${badge}</span>`:""}</div>
       <div class="ft">${esc(a.title||a.folder||"Untitled")}</div><div class="fa">${esc(a.artist)}</div></a>`; };
@@ -382,7 +382,7 @@ if(WISH.length){
   tBuy.hidden=false; sBuy.textContent=WISH.length;
   buygrid.innerHTML=WISH.map((w,i)=>{
     const q=encodeURIComponent(`${w.artist} ${w.title}`);
-    const img=w.art?`<img loading="lazy" src="covers/wishlist/${w.key}.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'♫'}))">`:`<div class="ph">♫</div>`;
+    const img=(w.artUrl||w.art)?`<img loading="lazy" src="${w.artUrl?esc(w.artUrl):`covers/wishlist/${w.key}.jpg`}" alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;delete this.dataset.f}else this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'♫'}))" data-f="${w.artUrl&&w.art?`covers/wishlist/${w.key}.jpg`:""}">`:`<div class="ph">♫</div>`;
     return `<div class="bc"><div class="cv">${img}<span class="rk">${i+1}</span></div>
       <div><div class="bt">${esc(w.title)}</div><div class="ba">${esc(w.artist)}${w.year?` · ${w.year}`:""}</div></div>
       <div class="bm"><span><b>${w.plays}</b> plays</span><span>artist <b>${w.artistPlays}</b></span>${w.ownVinyl?`<span>you own <b>${w.ownVinyl}</b> on vinyl</span>`:`<span>none on vinyl yet</span>`}</div>
