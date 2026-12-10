@@ -69,7 +69,7 @@ h1 span{color:var(--accent)}
 .fc{display:block;color:inherit;text-decoration:none;min-width:0}
 .fc .cv{aspect-ratio:1;border-radius:6px;background:var(--todo-bg);overflow:hidden;box-shadow:var(--shadow);position:relative}
 .fc .cv img{width:100%;height:100%;object-fit:cover;display:block}
-.fc .cv .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink3)}
+.fc .cv .ph{position:absolute;inset:0;font-size:0}
 .fc .cv .n{position:absolute;top:6px;left:6px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}
 .fc:hover .cv{outline:2px solid var(--accent)}
 .fc .ft{font-size:12px;font-weight:600;line-height:1.2;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,7 +85,7 @@ h1 span{color:var(--accent)}
 .bc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .bc .cv{aspect-ratio:1;border-radius:5px;background:var(--todo-bg);overflow:hidden;position:relative}
 .bc .cv img{width:100%;height:100%;object-fit:cover;display:block}
-.bc .cv .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--ink3)}
+.bc .cv .ph{position:absolute;inset:0;font-size:0}
 .bc .rk{position:absolute;top:6px;left:6px;background:var(--ink);color:var(--bg);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:13px;padding:1px 7px;border-radius:4px}
 .bc .bt{font-weight:600;line-height:1.2;font-size:13px}
 .bc .ba{color:var(--ink2);font-size:12px}
@@ -156,7 +156,8 @@ td{padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr.row:hover td{background:var(--bg2)}
 td.th{width:44px;padding-right:0}
 td.th img{width:40px;height:40px;border-radius:3px;object-fit:cover;display:block;background:var(--todo-bg)}
-td.th .noimg{width:40px;height:40px;border-radius:3px;background:var(--todo-bg)}
+td.th .noimg{width:40px;height:40px;border-radius:3px}
+.ph,td.th .noimg{background:var(--todo-bg) url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%0A%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%232a2a2e%22%2F%3E%0A%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2292%22%20fill%3D%22%23111114%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%231d1d21%22%20stroke-width%3D%221.2%22%3E%0A%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2286%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2280%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2274%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2268%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2262%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2256%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2244%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M30%20100a70%2070%200%200%201%2020.5-49.5%22%20stroke%3D%22%233a3a40%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2234%22%20fill%3D%22%23f2efe6%22%2F%3E%0A%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%23d8d3c4%22%20stroke-width%3D%221%22%2F%3E%0A%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%223.2%22%20fill%3D%22%23111114%22%2F%3E%0A%3Ctext%20x%3D%22100%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%227%22%20letter-spacing%3D%221%22%20fill%3D%22%238d877a%22%3EWHITE%20LABEL%3C%2Ftext%3E%0A%3Ctext%20x%3D%22100%22%20y%3D%22116%22%20text-anchor%3D%22middle%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%226%22%20fill%3D%22%23b3ad9f%22%3Eno%20artwork%20found%3C%2Ftext%3E%0A%3C%2Fsvg%3E") center/cover no-repeat}
 .t{font-weight:600;line-height:1.25}
 .a{color:var(--ink2);font-size:13px}
 td.tr{white-space:nowrap;font-variant-numeric:tabular-nums}
