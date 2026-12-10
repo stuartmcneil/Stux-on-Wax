@@ -53,21 +53,21 @@ def _search(term, country="gb"):
     return None
 
 
-def _best(hits, artist, title):
+def _best(hits, artist, title, min_score=3):
     want_a, want_t = _norm(_clean(artist)), _norm(_clean(title))
     best, best_score = None, 0
     for h in hits:
         a, t = _norm(h.get("artistName")), _norm(h.get("collectionName"))
-        sa = 2 if want_a and a and (want_a in a or a in want_a) else 0
+        import difflib
+        sa = 2 if want_a and a and (want_a in a or a in want_a or difflib.SequenceMatcher(None, want_a, a).ratio() >= 0.8) else 0
         st = 2 if want_t and t and (want_t in t or t in want_t) else 0
         if not st and want_t and t:
-            import difflib
             if difflib.SequenceMatcher(None, want_t, t).ratio() >= 0.85:
                 st = 1
-        score = sa + st
+        score = sa + st + (1 if want_t == t else 0)        # exact title gets a nudge
         if score > best_score:
             best, best_score = h, score
-    return best if best and best_score >= 3 and best.get("artworkUrl100") else None
+    return best if best and best_score >= min_score and best.get("artworkUrl100") else None
 
 
 def artwork_url(artist, title, size=600):
@@ -80,15 +80,18 @@ def artwork_url(artist, title, size=600):
     ca, ct = _clean(artist), _clean(title)
     if not ct:
         return None
-    hits = _search(f"{ca} {ct}")
-    if hits is None:
-        return None                                # failure: leave uncached
-    best = _best(hits, artist, title)
-    if not best:                                   # second try: title alone, then check the artist
-        hits2 = _search(ct)
-        if hits2 is None:
-            return None
-        best = _best(hits2, artist, title)
+    best = None
+    tries = [(f"{ca} {ct}", "gb", 3), (f"{ca} {ct}", "us", 3), (ct, "gb", 3), (ct, "us", 3),
+             (f"{ca} {ct}", "gb", 2)]            # last resort: title matches but Apple's artist credit is odd
+    for term, country, need in tries:
+        hits = _search(term, country)
+        if hits is None:
+            return None                            # network/rate failure: leave uncached, retry next run
+        best = _best(hits, artist, title, need) if need == 3 else next(
+            (h for h in hits if _norm(h.get("collectionName")) == _norm(_clean(title)) and h.get("artworkUrl100")), None)
+        if best:
+            break
+        time.sleep(3.2)
     url = best["artworkUrl100"].replace("100x100bb", f"{size}x{size}bb") if best else None
     _cache[key] = url or ""
     CACHE.write_text(json.dumps(_cache, ensure_ascii=False, indent=0), encoding="utf-8")
@@ -112,4 +115,18 @@ def fill(items, artist_key="artist", title_key="title", out_key="artUrl"):
 
 
 if __name__ == "__main__":
-    print(artwork_url(sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else "usage: album_art.py <artist> <album>")
+    if len(sys.argv) < 3:
+        sys.exit("usage: album_art.py <artist> <album>")
+    term = f"{_clean(sys.argv[1])} {_clean(sys.argv[2])}"
+    r = requests.get("https://itunes.apple.com/search", params={"term": term, "entity": "album", "limit": 10, "country": "gb"},
+                     headers={"User-Agent": "StuxOnWax/1.0"}, timeout=20)
+    print("HTTP", r.status_code, "|", r.headers.get("content-type"), "|", len(r.content), "bytes")
+    body = r.text[:300].replace("\n", " ")
+    try:
+        hits = r.json().get("results", [])
+        print(len(hits), "results")
+        for h in hits[:5]:
+            print("  -", h.get("artistName"), "/", h.get("collectionName"), "|", h.get("artworkUrl100", "")[:60])
+    except ValueError:
+        print("not JSON:", body)
+    print("chosen:", artwork_url(sys.argv[1], sys.argv[2]))
