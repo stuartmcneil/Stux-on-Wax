@@ -257,23 +257,29 @@ def main():
                 x["folder"] = f; fixed += 1
     if fixed:
         print(f"{fixed} untitled Plex entries given an album name from their folder")
+    for x in albums:
         x["_thumb"] = x.pop("thumb", None)
     # featured strip: 10 most recently added + 5 most played, with 300px covers in covers/featured/
     recent = sorted(albums, key=lambda x: -x["addedTs"])[:10]
-    played = sorted([x for x in albums if x["plays"] > 0], key=lambda x: (-x["plays"], -x["addedTs"]))[:5]
+    played = sorted([x for x in albums if x["plays"] > 0], key=lambda x: (-x["plays"], -x["addedTs"]))[:10]
     feat_dir = ART_DIR.parent / "featured"; feat_dir.mkdir(parents=True, exist_ok=True)
     thumbs = {x["key"]: x.get("_thumb") for x in albums}
     for x in recent + played:
         dest = feat_dir / f"{x['key']}.jpg"
-        if dest.exists() or not thumbs.get(x["key"]):
+        if dest.exists():
             continue
+        if not thumbs.get(x["key"]):
+            print(f"  x featured cover {x['artist']} – {x['title']}: Plex has no artwork for this album"); continue
         try:
             r = fetch(f"{base}/photo/:/transcode", {"width": 300, "height": 300, "minSize": 1, "upscale": 1,
                                                     "url": thumbs[x["key"]], "X-Plex-Token": token})
             if r.ok and r.headers.get("content-type", "").startswith("image"):
                 dest.write_bytes(r.content)
+            else:
+                print(f"  x featured cover {x['artist']} – {x['title']}: HTTP {r.status_code} {r.headers.get('content-type','')} {r.text[:120]!r}")
         except Exception as e:
             print(f"  x featured cover {x['artist']} – {x['title']}: {e}")
+    print(f"Featured covers on disk: {len(list(feat_dir.glob('*.jpg')))}")
     keep = {x["key"] for x in recent + played}
     for old in feat_dir.glob("*.jpg"):
         if old.stem not in keep:

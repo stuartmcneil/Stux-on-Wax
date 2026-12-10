@@ -15,3 +15,6 @@ discogs_config.json
 covers/plex/
 plex_tracks_cache.json
 discogs_tracks_cache.json
+plex_duplicates.csv
+refresh_plex.log
+plex_matches_review.csv
